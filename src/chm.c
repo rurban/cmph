@@ -418,13 +418,14 @@ void chm_pack(cmph_t *mphf, void *packed_mphf)
 	hash_state_pack(data->hashes[0], ptr);
 	ptr += hash_state_packed_size(h1_type);
 
-	// packing h2 type
-	CMPH_HASH h2_type = hash_get_type(data->hashes[1]);
+	// packing h2 type, CMPH_HASH_COUNT if h1 is used as hash_vector
+	CMPH_HASH h2_type = data->nhashes > 1 ? hash_get_type(data->hashes[1]) : CMPH_HASH_COUNT;
 	*((cmph_uint32 *) ptr) = h2_type;
 	ptr += sizeof(cmph_uint32);
 
 	// packing h2
-	hash_state_pack(data->hashes[1], ptr);
+	if (data->nhashes > 1)
+		hash_state_pack(data->hashes[1], ptr);
 	ptr += hash_state_packed_size(h2_type);
 
 	// packing n
@@ -448,7 +449,7 @@ cmph_uint32 chm_packed_size(cmph_t *mphf)
 {
 	chm_data_t *data = (chm_data_t *)mphf->data;
 	CMPH_HASH h1_type = hash_get_type(data->hashes[0]);
-	CMPH_HASH h2_type = hash_get_type(data->hashes[1]);
+	CMPH_HASH h2_type = data->nhashes > 1 ? hash_get_type(data->hashes[1]) : CMPH_HASH_COUNT;
 
 	return (cmph_uint32)(sizeof(CMPH_ALGO) + hash_state_packed_size(h1_type) + hash_state_packed_size(h2_type) +
 			4*sizeof(cmph_uint32) + sizeof(cmph_uint32)*data->n);
@@ -476,8 +477,16 @@ cmph_uint32 chm_search_packed(void *packed_mphf, const char *key, cmph_uint32 ke
 	cmph_uint32 n = *g_ptr++;
 	cmph_uint32 m = *g_ptr++;
 
-	cmph_uint32 h1 = hash_packed(h1_ptr, h1_type, key, keylen) % n;
-	cmph_uint32 h2 = hash_packed(h2_ptr, h2_type, key, keylen) % n;
+	cmph_uint32 h1, h2;
+	if (h2_type != CMPH_HASH_COUNT) {
+		h1 = hash_packed(h1_ptr, h1_type, key, keylen) % n;
+		h2 = hash_packed(h2_ptr, h2_type, key, keylen) % n;
+	} else {
+		cmph_uint32 hv[3];
+		hash_vector_packed(h1_ptr, h1_type, key, keylen, hv);
+		h1 = hv[0] % n;
+		h2 = hv[1] % n;
+	}
 	DEBUGP("key: %.*s h1: %u h2: %u\n", (int)keylen, key, h1, h2);
 	if (h1 == h2 && ++h2 >= n) h2 = 0;
 	DEBUGP("key: %.*s g[h1]: %u g[h2]: %u edges: %u\n", (int)keylen, key, g_ptr[h1], g_ptr[h2], m);

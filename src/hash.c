@@ -367,6 +367,8 @@ cmph_uint32 hash_state_packed_size(CMPH_HASH hashfunc)
 		case CMPH_HASH_SDBM:
 		case CMPH_HASH_CRC32:
 			return fnv_state_packed_size();
+		case CMPH_HASH_COUNT: // no second state: h1 is used as hash_vector
+			return 0;
 		default:
 			assert(0);
 	}
