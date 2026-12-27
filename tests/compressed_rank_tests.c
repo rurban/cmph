@@ -11,7 +11,7 @@ static inline void print_values(compressed_rank_t * cr, cmph_uint32 idx)
 	cmph_uint32 index;
 
 	index = compressed_rank_query(cr, idx);
-	fprintf(stderr, "Index[%u]\t= %u\n", idx, index);
+	fprintf(stdout, "Index[%u]\t= %u\n", idx, index);
 }
 
 
@@ -20,7 +20,7 @@ static inline void print_values_packed(char * cr_packed, cmph_uint32 idx)
 	cmph_uint32 index;
 	
 	index = compressed_rank_query_packed(cr_packed, idx);
-	fprintf(stderr, "Index[%u]\t= %u\n", idx, index);
+	fprintf(stdout, "Index[%u]\t= %u\n", idx, index);
 }
 
 /*
@@ -44,17 +44,17 @@ int main(void)
 	
 	compressed_rank_init(&cr);
 	compressed_rank_generate(&cr, keys_vec, n);
-	fprintf(stderr, "Space usage = %u\n", compressed_rank_get_space_usage(&cr));
+	fprintf(stdout, "Space usage = %u\n", compressed_rank_get_space_usage(&cr));
 	for(i = 0; i < nIndices; i++)
 	{
 		print_values(&cr, i);
 	}
 	
-	fprintf(stderr, "Dumping compressed rank structure\n");
+	fprintf(stdout, "Dumping compressed rank structure\n");
 	compressed_rank_dump(&cr, &buf, &buflen);
 	
 	compressed_rank_destroy(&cr);
-	fprintf(stderr, "Loading compressed rank structure\n");
+	fprintf(stdout, "Loading compressed rank structure\n");
 	
 	compressed_rank_load(&cr, buf);
 	for(i = 0; i < nIndices; i++)
@@ -69,7 +69,7 @@ int main(void)
 	compressed_rank_pack(&cr, cr_packed);
 	compressed_rank_destroy(&cr);
 	
-	fprintf(stderr, "Querying the packed compressed rank structure\n");
+	fprintf(stdout, "Querying the packed compressed rank structure\n");
 	for(i = 0; i < nIndices; i++)
 	{
 		print_values_packed(cr_packed, i);

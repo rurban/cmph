@@ -11,25 +11,25 @@ static inline void print_values(select_t * sel)
 	cmph_uint32 index;
 
 	index = select_query(sel, 0);
-	fprintf(stderr, "Index[0]\t= %u\n", index - 0);
+	fprintf(stdout, "Index[0]\t= %u\n", index - 0);
 
 	index = select_next_query(sel, index);
-	fprintf(stderr, "Next Index\t= %u\n", index);
+	fprintf(stdout, "Next Index\t= %u\n", index);
 
 	index = select_query(sel, 1);
-	fprintf(stderr, "Index[1]\t= %u\n", index - 1);
+	fprintf(stdout, "Index[1]\t= %u\n", index - 1);
 
 	index = select_next_query(sel, index);
-	fprintf(stderr, "Next Index\t= %u\n", index);
+	fprintf(stdout, "Next Index\t= %u\n", index);
 
 	index = select_query(sel, 2);
-	fprintf(stderr, "Index[2]\t= %u\n", index - 2);
+	fprintf(stdout, "Index[2]\t= %u\n", index - 2);
 
 	index = select_next_query(sel, index);
-	fprintf(stderr, "Next Index\t= %u\n", index);
+	fprintf(stdout, "Next Index\t= %u\n", index);
 
 	index = select_query(sel, 3);
-	fprintf(stderr, "Index[3]\t= %u\n", index - 3);
+	fprintf(stdout, "Index[3]\t= %u\n", index - 3);
 }
 
 
@@ -38,25 +38,25 @@ static inline void print_values_packed(char * sel_packed)
 	cmph_uint32 index;
 
 	index = select_query_packed(sel_packed, 0);
-	fprintf(stderr, "Index[0]\t= %u\n", index - 0);
+	fprintf(stdout, "Index[0]\t= %u\n", index - 0);
 
 	index = select_next_query_packed(sel_packed, index);
-	fprintf(stderr, "Next Index\t= %u\n", index);
+	fprintf(stdout, "Next Index\t= %u\n", index);
 
 	index = select_query_packed(sel_packed, 1);
-	fprintf(stderr, "Index[1]\t= %u\n", index - 1);
+	fprintf(stdout, "Index[1]\t= %u\n", index - 1);
 
 	index = select_next_query_packed(sel_packed, index);
-	fprintf(stderr, "Next Index\t= %u\n", index);
+	fprintf(stdout, "Next Index\t= %u\n", index);
 
 	index = select_query_packed(sel_packed, 2);
-	fprintf(stderr, "Index[2]\t= %u\n", index - 2);
+	fprintf(stdout, "Index[2]\t= %u\n", index - 2);
 
 	index = select_next_query_packed(sel_packed, index);
-	fprintf(stderr, "Next Index\t= %u\n", index);
+	fprintf(stdout, "Next Index\t= %u\n", index);
 
 	index = select_query_packed(sel_packed, 3);
-	fprintf(stderr, "Index[3]\t= %u\n", index - 3);
+	fprintf(stdout, "Index[3]\t= %u\n", index - 3);
 }
 
 int main(void)
@@ -72,14 +72,14 @@ int main(void)
 
 	select_init(&sel);
 	select_generate(&sel, keys_vec, n, m);
-	fprintf(stderr, "Space usage = %u\n", select_get_space_usage(&sel));
+	fprintf(stdout, "Space usage = %u\n", select_get_space_usage(&sel));
 	print_values(&sel);
 
-	fprintf(stderr, "Dumping select structure\n");
+	fprintf(stdout, "Dumping select structure\n");
 	select_dump(&sel, &buf, &buflen);
 
 	select_destroy(&sel);
-	fprintf(stderr, "Loading select structure\n");
+	fprintf(stdout, "Loading select structure\n");
 
 	select_load(&sel, buf);
 	print_values(&sel);
@@ -91,7 +91,7 @@ int main(void)
 	select_pack(&sel, select_packed);
 	select_destroy(&sel);
 
-	fprintf(stderr, "Querying the packed select structure\n");
+	fprintf(stdout, "Querying the packed select structure\n");
 	print_values_packed(select_packed);
 
 	free(select_packed);

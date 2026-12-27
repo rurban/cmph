@@ -143,7 +143,7 @@ int main(int argc, char **argv)
 	// packing the function
 	/* Determine how much space is needed to pack the mphf. */
 	cmph_uint32 packed_size = cmph_packed_size(mphf); 
-	fprintf(stderr, "packed_size = %u\n", packed_size);
+	fprintf(stdout, "packed_size = %u\n", packed_size);
 	
 	/* Make sure that we have enough space to pack the mphf. */
 	cmph_uint8 * packed_mphf = (cmph_uint8 *)calloc((size_t)packed_size,(size_t)1);

@@ -39,7 +39,7 @@ int main(void)
     while (i < nkeys) {
       const char *key = vector[i].key;
       unsigned int id = cmph_search(hash, key, 11);
-      fprintf(stderr, "key:%s -- hash:%u\n", key, id);
+      fprintf(stdout, "key:%s -- hash:%u\n", key, id);
       i++;
     }
     

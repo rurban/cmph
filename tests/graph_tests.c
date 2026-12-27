@@ -11,7 +11,7 @@ int main(void)
 	cmph_uint32 i, neighbor;
 	graph_t *g = graph_new(5, 10);
 
-	fprintf(stderr, "Building random graph\n");
+	fprintf(stdout, "Building random graph\n");
 	for (i = 0; i < 10; ++i)
 	{
 		cmph_uint32 v1 = i % 5;
@@ -27,7 +27,7 @@ int main(void)
 	graph_print(g);
 	graph_destroy(g);
 
-	fprintf(stderr, "Building cyclic graph\n");
+	fprintf(stdout, "Building cyclic graph\n");
 	g = graph_new(4, 5);
 	graph_add_edge(g, 0, 3);
 	graph_add_edge(g, 0, 1);
@@ -39,7 +39,7 @@ int main(void)
 	}
 	graph_destroy(g);
 
-	fprintf(stderr, "Building non-cyclic graph\n");
+	fprintf(stdout, "Building non-cyclic graph\n");
 	g = graph_new(5, 4);
 	graph_add_edge(g, 0, 1);
 	graph_add_edge(g, 1, 2);
@@ -51,7 +51,7 @@ int main(void)
 		return 1;
 	}
 
-	fprintf(stderr, "Checking neighbors iterator\n");
+	fprintf(stdout, "Checking neighbors iterator\n");
 	it = graph_neighbors_it(g, 1);
 	neighbor = graph_next_neighbor(g, &it);
 	DEBUGP("Neighbor is %u\n", neighbor);
