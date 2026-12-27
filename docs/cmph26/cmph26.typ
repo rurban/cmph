@@ -349,14 +349,11 @@ allows a single memory access per query. Later variants (PTHash-HEM) support par
 construction. PTHash can be viewed as a direct successor to CHD with better engineering for
 modern hardware.
 
-The author worked on a compiler for PTHash
-(#link("https://github.com/rurban/pthash")[github.com/rurban/pthash], the static-hash variant)
-to emit a C++ function for a given keyset. The straighforward approach of pure nested C++
-functions was not possible with the in Januray 2025 non-C26 C++ meta reflection capabilities of the
-gnu and clang compilers. It did create a proper function, but the compilation produced wrong results.
-Splitting up the single nested function in subsequent steps of intermediary results produced a
-correct function, but the author rather wanted to wait for compiler fixes, then rewriting the
-compiler to emit gensym'ed intermediate results.
+The author maintains a PTHash compiler at
+#link("https://github.com/rurban/pthash/releases/tag/v2.1.0")[github.com/rurban/pthash]
+(release v2.1.0). Similar to `cmph`, it generates a standalone C/C++ lookup function for a
+given static keyset, but the build is much faster and the emitted code and data are much
+smaller. It is the new state of the art for compiled static perfect hash functions.
 
 == RecSplit
 
