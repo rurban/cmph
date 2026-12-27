@@ -58,6 +58,12 @@ table.center {margin-left:auto; margin-right:auto;}
 <li>brz: a retried construction left the failed attempt and its bucket sizes
   in the output file, which then failed to load.
 </li>
+<li>Packed brz and fch are portable: brz stored bucket pointers truncated to
+  32 bits on 64-bit non-x86 systems and its c as an integer, and both had
+  misaligned 64-bit accesses. The packed brz layout changed.
+</li>
+<li>configure --disable-native: no -march=native, for binary distributions.
+</li>
 <li>The installed cmph.h compiles again (it included the build's config.h).
 </li>
 <li>The ABI changed since 2.0, so the soname is now libcmph.so.1.
