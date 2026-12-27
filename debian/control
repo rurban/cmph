@@ -1,0 +1,43 @@
+Source: cmph
+Section: libs
+Priority: optional
+Maintainer: Reini Urban <reini.urban@gmail.com>
+Build-Depends: debhelper-compat (= 13), wamerican <!nocheck>
+Standards-Version: 4.7.0
+Homepage: https://github.com/rurban/cmph
+Vcs-Git: https://github.com/rurban/cmph.git
+Vcs-Browser: https://github.com/rurban/cmph
+Rules-Requires-Root: no
+
+Package: libcmph0
+Architecture: any
+Multi-Arch: same
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: library for building minimal perfect hashing functions
+ CMPH is a library to generate and use minimal perfect hash functions
+ (MPHFs) for large static key sets, implementing the CHD, BDZ, BMZ,
+ BMZ8, CHM, BRZ and FCH algorithms.
+ .
+ This package contains the shared library.
+
+Package: libcmph-dev
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Depends: libcmph0 (= ${binary:Version}), ${misc:Depends}
+Description: library for building minimal perfect hashing functions - development files
+ CMPH is a library to generate and use minimal perfect hash functions
+ (MPHFs) for large static key sets.
+ .
+ This package contains the headers, pkg-config file and shared library link.
+
+Package: libcmph-tools
+Section: utils
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: tool for building minimal perfect hashing functions
+ CMPH is a library to generate and use minimal perfect hash functions
+ (MPHFs) for large static key sets.
+ .
+ This package contains the cmph command-line tool, which can also compile
+ a hash function to a standalone C file.

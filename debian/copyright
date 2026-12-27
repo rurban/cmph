@@ -1,0 +1,20 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: cmph
+Source: https://github.com/rurban/cmph
+
+Files: *
+Copyright: 2004-2011 Davi de Castro Reis, Fabiano C. Botelho, Djamel Belazzougui
+           2023-2026 Reini Urban
+License: LGPL-2 or MPL-1.1
+
+Files: debian/*
+Copyright: 2026 Reini Urban <reini.urban@gmail.com>
+License: LGPL-2 or MPL-1.1
+
+License: LGPL-2
+ On Debian systems, the full text of the GNU Library General Public License
+ version 2 can be found in /usr/share/common-licenses/LGPL-2.
+
+License: MPL-1.1
+ The full text of the Mozilla Public License 1.1 is in the upstream
+ file MPL-1.1.

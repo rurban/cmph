@@ -1,0 +1,3 @@
+usr/include/*
+usr/lib/*/libcmph.so
+usr/lib/*/pkgconfig/cmph.pc
