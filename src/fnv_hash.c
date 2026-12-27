@@ -11,7 +11,7 @@ hash_state_t *fnv_state_new(cmph_uint32 size)
 	hash_state_t *state = (hash_state_t *)malloc(sizeof(hash_state_t));
         if (!state) return NULL;
 	state->hashfunc = CMPH_HASH_FNV;
-	if (size > 0) state->seed = ((cmph_uint32)rand() % size);
+	if (size > 0) state->seed = (cmph_uint32)rand(); // not % size: tiny sets need many seeds
 	else state->seed = 0;
 	DEBUGP("Initializing fnv hash with seed %u\n", state->seed);
         return state;

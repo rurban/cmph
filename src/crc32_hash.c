@@ -19,7 +19,7 @@ hash_state_t *crc32_state_new(cmph_uint32 size)
 #endif
         if (!state) return NULL;
 	state->hashfunc = CMPH_HASH_CRC32;
-	if (size > 0) state->seed = ((cmph_uint32)rand() % size);
+	if (size > 0) state->seed = (cmph_uint32)rand(); // not % size: tiny sets need many seeds
 	else state->seed = 0;
 	DEBUGP("Initializing %s crc32 hash with seed %u\n", hw, state->seed);
 	return state;
