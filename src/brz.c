@@ -178,16 +178,23 @@ cmph_t *brz_new(cmph_config_t *mph, double c)
 	    fprintf(stderr, "Partitioning %u keys into %u sets with algo %s.\n",
 		    brz->m, brz->k, cmph_names[brz->algo]);
 
+	// brz_gen_mphf writes to mphf_fd: a retry must overwrite a failed attempt
+	long mphf_start = ftell(brz->mphf_fd);
 	while(1)
 	{
 		int ok;
 		DEBUGP("hash function 3\n");
 		brz->h0 = hash_state_new(mph->hashfuncs[2], brz->k);
+		memset(brz->size, 0, (size_t)brz->k * sizeof(cmph_uint8)); // counts of this attempt only
 		DEBUGP("Generating graphs\n");
 		ok = brz_gen_mphf(mph);
 		if (!ok)
 		{
 			--iterations;
+			if (mphf_start < 0 || fseek(brz->mphf_fd, mphf_start, SEEK_SET) != 0) {
+				perror("brz: cannot rewind the output file for a retry");
+				iterations = 0;
+			}
 			hash_state_destroy(brz->h0);
 			brz->h0 = NULL;
 			DEBUGP("%u iterations remaining to create the graphs in a external file\n", iterations);
