@@ -6,6 +6,8 @@ Summary:        C Minimal Perfect Hashing Library
 License:        LGPL-2.0-only OR MPL-1.1
 URL:            https://github.com/rurban/cmph
 Source0:        https://github.com/rurban/cmph/releases/download/%{version}/%{name}-%{version}.tar.gz
+# https://github.com/rurban/cmph/commit/c113958c71a0af8844714089395c26c24e2c9fef: fix chd on big-endian
+Patch0:         0001-select-fix-bytewise-bits_vec-scan-on-big-endian.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -27,7 +29,7 @@ Header files, pkg-config file and the shared library link for
 developing applications that use %{name}.
 
 %prep
-%autosetup
+%autosetup -p1
 
 %build
 %configure --disable-static
