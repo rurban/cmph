@@ -32,7 +32,7 @@ libcmph_la_SOURCES =  hash.h hash.c hash_state.h \
 		      cmph_benchmark.h cmph_benchmark.c \
 		      cmph_time.h
 
-libcmph_la_LDFLAGS = -version-info 0:0:0
+libcmph_la_LDFLAGS = -version-info 1:0:0
 
 cmph_SOURCES = 	main.c wingetopt.h wingetopt.c
 cmph_LDADD = libcmph.la
