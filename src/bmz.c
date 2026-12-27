@@ -193,7 +193,13 @@ cmph_t *bmz_new(cmph_config_t *mph, double c)
 	graph_destroy(bmz->graph);
 	bmz->graph = NULL;
 	if (iterations_map == 0) {
+		hash_state_destroy(bmz->hashes[0]);
+		if (bmz->hashes[1])
+			hash_state_destroy(bmz->hashes[1]);
 		free(bmz->hashes);
+		bmz->hashes = NULL;
+		free(bmz->g);
+		bmz->g = NULL;
 		return NULL;
 	}
 

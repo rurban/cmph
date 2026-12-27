@@ -195,7 +195,12 @@ cmph_t *bmz8_new(cmph_config_t *mph, double c)
 	bmz8->graph = NULL;
 	if (iterations_map == 0)
 	{
+		hash_state_destroy(bmz8->hashes[0]);
+		hash_state_destroy(bmz8->hashes[1]);
 		free(bmz8->hashes);
+		bmz8->hashes = NULL;
+		free(bmz8->g);
+		bmz8->g = NULL;
 		return NULL;
 	}
 
