@@ -75,7 +75,7 @@ hash_state_t *sdbm_state_load(const char *buf)
         if ((long)buf % 4)
                 state->seed = (p[3] << 24) | (p[2] << 16) | (p[1] << 8) | p[0];
         else
-                state->seed = *(cmph_uint32 *)buf;
+                state->seed = cmph_load_u32(buf);
 	state->hashfunc = CMPH_HASH_SDBM;
 	DEBUGP("Loaded sdbm state with seed %u\n", state->seed);
 	return state;
@@ -90,13 +90,13 @@ void sdbm_hash_vector(hash_state_t *state, const char *k, cmph_uint32 keylen, cm
 
 cmph_uint32 sdbm_hash_packed(void *packed, const char *k, cmph_uint32 keylen)
 {
-	hash_state_t state = { .seed = *(cmph_uint32*)packed };
+	hash_state_t state = { .seed = cmph_load_u32(packed) };
 	return sdbm_hash(&state, k, keylen);
 }
 
 void sdbm_hash_vector_packed(void *packed, const char *k, cmph_uint32 keylen, cmph_uint32 * hashes)
 {
-        hash_state_t state = { .seed = *(cmph_uint32*)packed };
+        hash_state_t state = { .seed = cmph_load_u32(packed) };
 	sdbm_hash_vector(&state, k, keylen, hashes);
 }
 

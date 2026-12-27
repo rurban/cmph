@@ -120,7 +120,7 @@ hash_state_t *wyhash_state_load(const char *buf)
         if ((long)buf % 4)
                 state->seed = (p[3] << 24) | (p[2] << 16) | (p[1] << 8) | p[0];
         else
-                state->seed = *(cmph_uint32 *)buf;
+                state->seed = cmph_load_u32(buf);
 	state->hashfunc = CMPH_HASH_WYHASH;
 	DEBUGP("Loaded wyhash state with seed %u\n", state->seed);
 	return state;
@@ -159,7 +159,7 @@ cmph_uint32 wyhash_state_packed_size(void)
 cmph_uint32 wyhash_hash_packed(void *wyhash_packed, const char *k, cmph_uint32 keylen)
 {
 	cmph_uint32 hashes[3];
-	__wyhash_hash_vector(*((cmph_uint32 *)wyhash_packed), (const unsigned char*)k, keylen, hashes);
+	__wyhash_hash_vector(cmph_load_u32(wyhash_packed), (const unsigned char*)k, keylen, hashes);
 	return hashes[2];
 }
 
@@ -171,7 +171,7 @@ cmph_uint32 wyhash_hash_packed(void *wyhash_packed, const char *k, cmph_uint32 k
  */
 void wyhash_hash_vector_packed(void *wyhash_packed, const char *k, cmph_uint32 keylen, cmph_uint32 * hashes)
 {
-	__wyhash_hash_vector(*((cmph_uint32 *)wyhash_packed), (const unsigned char*)k, keylen, hashes);
+	__wyhash_hash_vector(cmph_load_u32(wyhash_packed), (const unsigned char*)k, keylen, hashes);
 }
 
 /* TODO: optimize without vector */

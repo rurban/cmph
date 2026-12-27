@@ -258,7 +258,7 @@ hash_state_t *jenkins_state_load(const char *buf)
         if ((long)buf % 4)
                 state->seed = (p[3] << 24) | (p[2] << 16) | (p[1] << 8) | p[0];
         else
-                state->seed = *(cmph_uint32 *)buf;
+                state->seed = cmph_load_u32(buf);
 	state->hashfunc = CMPH_HASH_JENKINS;
 	DEBUGP("Loaded jenkins state with seed %u\n", state->seed);
 	return state;
@@ -297,7 +297,7 @@ cmph_uint32 jenkins_state_packed_size(void)
 cmph_uint32 jenkins_hash_packed(void *jenkins_packed, const char *k, cmph_uint32 keylen)
 {
 	cmph_uint32 hashes[3];
-	__jenkins_hash_vector(*((cmph_uint32 *)jenkins_packed), (const unsigned char*)k, keylen, hashes);
+	__jenkins_hash_vector(cmph_load_u32(jenkins_packed), (const unsigned char*)k, keylen, hashes);
 	return hashes[2];
 }
 
@@ -309,7 +309,7 @@ cmph_uint32 jenkins_hash_packed(void *jenkins_packed, const char *k, cmph_uint32
  */
 void jenkins_hash_vector_packed(void *jenkins_packed, const char *k, cmph_uint32 keylen, cmph_uint32 * hashes)
 {
-	__jenkins_hash_vector(*((cmph_uint32 *)jenkins_packed), (const unsigned char*)k, keylen, hashes);
+	__jenkins_hash_vector(cmph_load_u32(jenkins_packed), (const unsigned char*)k, keylen, hashes);
 }
 
 /* jenkins is always vectored

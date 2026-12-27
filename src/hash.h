@@ -2,8 +2,17 @@
 #define __CMPH_HASH_H__
 
 #include <stdio.h>
+#include <string.h>
 #include "cmph_types.h"
 #include "hash_state.h"
+
+/* packed data is not aligned: read it bytewise */
+static inline cmph_uint32 cmph_load_u32(const void *p)
+{
+	cmph_uint32 v;
+	memcpy(&v, p, sizeof(v));
+	return v;
+}
 
 hash_state_t *hash_state_new(CMPH_HASH, cmph_uint32 hashsize);
 

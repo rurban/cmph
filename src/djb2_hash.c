@@ -62,7 +62,7 @@ hash_state_t *djb2_state_load(const char *buf)
         if ((long)buf % 4)
                 state->seed = (p[3] << 24) | (p[2] << 16) | (p[1] << 8) | p[0];
         else
-                state->seed = *(cmph_uint32 *)buf;
+                state->seed = cmph_load_u32(buf);
 	state->hashfunc = CMPH_HASH_DJB2;
 	DEBUGP("Loaded djb2 state with seed %u\n", state->seed);
 	return state;
@@ -109,7 +109,7 @@ cmph_uint32 djb2_state_packed_size(void)
  */
 cmph_uint32 djb2_hash_packed(void *packed, const char *k, cmph_uint32 keylen)
 {
-	hash_state_t state = { .seed = *(cmph_uint32*)packed };
+	hash_state_t state = { .seed = cmph_load_u32(packed) };
 	return djb2_hash(&state, k, keylen);
 }
 
@@ -121,7 +121,7 @@ cmph_uint32 djb2_hash_packed(void *packed, const char *k, cmph_uint32 keylen)
  */
 void djb2_hash_vector_packed(void *packed, const char *k, cmph_uint32 keylen, cmph_uint32 * hashes)
 {
-        hash_state_t state = { .seed = *(cmph_uint32*)packed };
+        hash_state_t state = { .seed = cmph_load_u32(packed) };
 	djb2_hash_vector(&state, k, keylen, hashes);
 }
 

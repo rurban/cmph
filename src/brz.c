@@ -885,7 +885,7 @@ void brz_pack(cmph_t *mphf, void *packed_mphf)
 	ptr += sizeof(data->k);
 
 	// packing c
-	*((cmph_uint64 *)ptr) = (cmph_uint64)data->c;
+	memcpy(ptr, &(data->c), sizeof(data->c));
 	ptr += sizeof(data->c);
 
 	// packing h1 type
@@ -906,21 +906,15 @@ void brz_pack(cmph_t *mphf, void *packed_mphf)
 	memcpy(ptr, data->offset, sizeof(cmph_uint32)*data->k);
 	ptr += sizeof(cmph_uint32)*data->k;
 
-#if defined (__ia64) || defined (__x86_64__)
-        cmph_uint64 * g_is_ptr = (cmph_uint64 *)ptr;
-#else
-        cmph_uint32 * g_is_ptr = (cmph_uint32 *)ptr;
-#endif
-
-	cmph_uint8 * g_i = (cmph_uint8 *) (g_is_ptr + data->k);
+	// byte positions of the buckets, relative to the bucket area
+	cmph_uint8 * g_pos = ptr;
+	cmph_uint8 * buckets = g_pos + sizeof(cmph_uint32)*data->k;
+	cmph_uint8 * g_i = buckets;
 
 	for(i = 0; i < data->k; i++)
 	{
-#if defined (__ia64) || defined (__x86_64__)
-        	*g_is_ptr++ = (cmph_uint64)g_i;
-#else
-        	*g_is_ptr++ = (cmph_uint32)g_i;
-#endif
+		cmph_uint32 pos = (cmph_uint32)(g_i - buckets);
+		memcpy(g_pos + sizeof(cmph_uint32)*i, &pos, sizeof(pos));
 		// packing h1[i]
 		hash_state_pack(data->h1[i], g_i);
 		g_i += hash_state_packed_size(h1_type);
@@ -972,12 +966,8 @@ cmph_uint32 brz_packed_size(cmph_t *mphf)
 
 	size = (cmph_uint32)(2*sizeof(CMPH_ALGO) + 3*sizeof(CMPH_HASH) + hash_state_packed_size(h0_type) + sizeof(cmph_uint32) +
 			sizeof(double) + sizeof(cmph_uint8)*data->k + sizeof(cmph_uint32)*data->k);
-	// pointers to g_is
-#if defined (__ia64) || defined (__x86_64__)
-        size +=  (cmph_uint32) sizeof(cmph_uint64)*data->k;
-#else
-        size +=  (cmph_uint32) sizeof(cmph_uint32)*data->k;
-#endif
+	// bucket positions
+	size += (cmph_uint32)sizeof(cmph_uint32)*data->k;
 
 	size += hash_state_packed_size(h1_type) * data->k;
 	size += hash_state_packed_size(h2_type) * data->k;
@@ -1002,110 +992,84 @@ cmph_uint32 brz_packed_size(cmph_t *mphf)
 
 
 
-static cmph_uint32 brz_bmz8_search_packed(cmph_uint32 *packed_mphf, const char *key, cmph_uint32 keylen, cmph_uint32 * fingerprint)
+/* The packed brz layout after the algo: h0 type, h0 state, k, c (double),
+   h1 type, h2 type, size[k] (bytes), offset[k], bucket position[k], then the
+   buckets with h1 state, h2 state and g. Nothing in it is aligned. */
+typedef struct {
+	CMPH_HASH h0_type, h1_type, h2_type;
+	const cmph_uint8 *h0, *size, *offset, *pos, *buckets;
+	cmph_uint32 k;
+	double c;
+} brz_packed_t;
+
+static void brz_packed_header(const cmph_uint8 *p, brz_packed_t *b)
 {
-	CMPH_HASH h0_type = (CMPH_HASH)*packed_mphf++;
-	cmph_uint32 *h0_ptr = packed_mphf;
-	packed_mphf = (cmph_uint32 *)(((cmph_uint8 *)packed_mphf) + hash_state_packed_size(h0_type));
-
-	cmph_uint32 k = *packed_mphf++;
-
-	double c = (double)(*((cmph_uint64*)packed_mphf));
-	packed_mphf += 2;
-
-	CMPH_HASH h1_type = (CMPH_HASH)*packed_mphf++;
-
-	CMPH_HASH h2_type = (CMPH_HASH)*packed_mphf++;
-
-	cmph_uint8 * size = (cmph_uint8 *) packed_mphf;
-	packed_mphf = (cmph_uint32 *)(size + k);
-
-	cmph_uint32 * offset = packed_mphf;
-	packed_mphf += k;
-
-	cmph_uint32 h0;
-
-	hash_vector_packed(h0_ptr, h0_type, key, keylen, fingerprint);
-	h0 = fingerprint[2] % k;
-
-	cmph_uint32 m = size[h0];
-	cmph_uint32 n = (cmph_uint32)ceil(c * m);
-
-#if defined (__ia64) || defined (__x86_64__)
-        cmph_uint64 * g_is_ptr = (cmph_uint64 *)packed_mphf;
-#else
-        cmph_uint32 * g_is_ptr = packed_mphf;
-#endif
-
-	cmph_uint8 * h1_ptr = (cmph_uint8 *) g_is_ptr[h0];
-
-	cmph_uint8 * h2_ptr = h1_ptr + hash_state_packed_size(h1_type);
-
-	cmph_uint8 * g = h2_ptr + hash_state_packed_size(h2_type);
-
-	cmph_uint32 h1 = hash_packed(h1_ptr, h1_type, key, keylen) % n;
-	cmph_uint32 h2 = hash_packed(h2_ptr, h2_type, key, keylen) % n;
-
-	cmph_uint8 mphf_bucket;
-
-	if (h1 == h2 && ++h2 >= n) h2 = 0;
-	mphf_bucket = (cmph_uint8)(g[h1] + g[h2]);
-	DEBUGP("key: %.*s h1: %u h2: %u h0: %u\n", (int)keylen, key, h1, h2, h0);
-	DEBUGP("Address: %u\n", mphf_bucket + offset[h0]);
-	return (mphf_bucket + offset[h0]);
+	b->h0_type = (CMPH_HASH)cmph_load_u32(p);
+	p += sizeof(cmph_uint32);
+	b->h0 = p;
+	p += hash_state_packed_size(b->h0_type);
+	b->k = cmph_load_u32(p);
+	p += sizeof(cmph_uint32);
+	memcpy(&b->c, p, sizeof(b->c));
+	p += sizeof(b->c);
+	b->h1_type = (CMPH_HASH)cmph_load_u32(p);
+	p += sizeof(cmph_uint32);
+	b->h2_type = (CMPH_HASH)cmph_load_u32(p);
+	p += sizeof(cmph_uint32);
+	b->size = p;
+	p += b->k;
+	b->offset = p;
+	p += sizeof(cmph_uint32) * b->k;
+	b->pos = p;
+	p += sizeof(cmph_uint32) * b->k;
+	b->buckets = p;
 }
 
-static cmph_uint32 brz_fch_search_packed(cmph_uint32 *packed_mphf, const char *key, cmph_uint32 keylen, cmph_uint32 * fingerprint)
+static cmph_uint32 brz_bmz8_search_packed(const cmph_uint8 *packed_mphf, const char *key, cmph_uint32 keylen)
 {
-	CMPH_HASH h0_type = (CMPH_HASH)*packed_mphf++;
+	brz_packed_t b;
+	cmph_uint32 fingerprint[3];
+	brz_packed_header(packed_mphf, &b);
 
-	cmph_uint32 *h0_ptr = packed_mphf;
-	packed_mphf = (cmph_uint32 *)(((cmph_uint8 *)packed_mphf) + hash_state_packed_size(h0_type));
+	hash_vector_packed((void *)b.h0, b.h0_type, key, keylen, fingerprint);
+	cmph_uint32 h0 = fingerprint[2] % b.k;
+	cmph_uint32 m = b.size[h0];
+	cmph_uint32 n = (cmph_uint32)ceil(b.c * m);
 
-	cmph_uint32 k = *packed_mphf++;
+	const cmph_uint8 *h1_ptr = b.buckets + cmph_load_u32(b.pos + sizeof(cmph_uint32) * h0);
+	const cmph_uint8 *h2_ptr = h1_ptr + hash_state_packed_size(b.h1_type);
+	const cmph_uint8 *g = h2_ptr + hash_state_packed_size(b.h2_type);
 
-	double c = (double)(*((cmph_uint64*)packed_mphf));
-	packed_mphf += 2;
+	cmph_uint32 h1 = hash_packed((void *)h1_ptr, b.h1_type, key, keylen) % n;
+	cmph_uint32 h2 = hash_packed((void *)h2_ptr, b.h2_type, key, keylen) % n;
+	if (h1 == h2 && ++h2 >= n) h2 = 0;
+	cmph_uint8 mphf_bucket = (cmph_uint8)(g[h1] + g[h2]);
+	DEBUGP("key: %.*s h1: %u h2: %u h0: %u\n", (int)keylen, key, h1, h2, h0);
+	return mphf_bucket + cmph_load_u32(b.offset + sizeof(cmph_uint32) * h0);
+}
 
-	CMPH_HASH h1_type = (CMPH_HASH)*packed_mphf++;
+static cmph_uint32 brz_fch_search_packed(const cmph_uint8 *packed_mphf, const char *key, cmph_uint32 keylen)
+{
+	brz_packed_t b;
+	cmph_uint32 fingerprint[3];
+	brz_packed_header(packed_mphf, &b);
 
-	CMPH_HASH h2_type = (CMPH_HASH)*packed_mphf++;
-
-	cmph_uint8 * size = (cmph_uint8 *) packed_mphf;
-	packed_mphf = (cmph_uint32 *)(size + k);
-
-	cmph_uint32 * offset = packed_mphf;
-	packed_mphf += k;
-
-	cmph_uint32 h0;
-
-	hash_vector_packed(h0_ptr, h0_type, key, keylen, fingerprint);
-	h0 = fingerprint[2] % k;
-
-	cmph_uint32 m = size[h0];
-	cmph_uint32 b = fch_calc_b(c, m);
+	hash_vector_packed((void *)b.h0, b.h0_type, key, keylen, fingerprint);
+	cmph_uint32 h0 = fingerprint[2] % b.k;
+	cmph_uint32 m = b.size[h0];
+	cmph_uint32 bb = fch_calc_b(b.c, m);
 	double p1 = fch_calc_p1(m);
-	double p2 = fch_calc_p2(b);
+	double p2 = fch_calc_p2(bb);
 
-#if defined (__ia64) || defined (__x86_64__)
-        cmph_uint64 * g_is_ptr = (cmph_uint64 *)packed_mphf;
-#else
-        cmph_uint32 * g_is_ptr = packed_mphf;
-#endif
+	const cmph_uint8 *h1_ptr = b.buckets + cmph_load_u32(b.pos + sizeof(cmph_uint32) * h0);
+	const cmph_uint8 *h2_ptr = h1_ptr + hash_state_packed_size(b.h1_type);
+	const cmph_uint8 *g = h2_ptr + hash_state_packed_size(b.h2_type);
 
-	cmph_uint8 * h1_ptr = (cmph_uint8 *) g_is_ptr[h0];
-
-	cmph_uint8 * h2_ptr = h1_ptr + hash_state_packed_size(h1_type);
-
-	cmph_uint8 * g = h2_ptr + hash_state_packed_size(h2_type);
-
-	cmph_uint32 h1 = hash_packed(h1_ptr, h1_type, key, keylen) % m;
-	cmph_uint32 h2 = hash_packed(h2_ptr, h2_type, key, keylen) % m;
-
-	cmph_uint8 mphf_bucket = 0;
-	h1 = mixh10h11h12(b, p1, p2, h1);
-	mphf_bucket = (cmph_uint8)((h2 + g[h1]) % m);
-	return (mphf_bucket + offset[h0]);
+	cmph_uint32 h1 = hash_packed((void *)h1_ptr, b.h1_type, key, keylen) % m;
+	cmph_uint32 h2 = hash_packed((void *)h2_ptr, b.h2_type, key, keylen) % m;
+	h1 = mixh10h11h12(bb, p1, p2, h1);
+	cmph_uint8 mphf_bucket = (cmph_uint8)((h2 + g[h1]) % m);
+	return mphf_bucket + cmph_load_u32(b.offset + sizeof(cmph_uint32) * h0);
 }
 
 /** cmph_uint32 brz_search(void *packed_mphf, const char *key, cmph_uint32 keylen);
@@ -1117,15 +1081,15 @@ static cmph_uint32 brz_fch_search_packed(cmph_uint32 *packed_mphf, const char *k
  */
 cmph_uint32 brz_search_packed(void *packed_mphf, const char *key, cmph_uint32 keylen)
 {
-	cmph_uint32 *ptr = (cmph_uint32 *)packed_mphf;
-	CMPH_ALGO algo = (CMPH_ALGO)*ptr++;
-	cmph_uint32 fingerprint[3];
+	const cmph_uint8 *ptr = (const cmph_uint8 *)packed_mphf;
+	CMPH_ALGO algo = (CMPH_ALGO)cmph_load_u32(ptr);
+	ptr += sizeof(cmph_uint32);
 	switch(algo)
 	{
 		case CMPH_FCH:
-			return brz_fch_search_packed(ptr, key, keylen, fingerprint);
+			return brz_fch_search_packed(ptr, key, keylen);
 		case CMPH_BMZ8:
-			return brz_bmz8_search_packed(ptr, key, keylen, fingerprint);
+			return brz_bmz8_search_packed(ptr, key, keylen);
 		default: assert(0);
 	}
 	assert(0);

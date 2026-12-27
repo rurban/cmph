@@ -70,7 +70,7 @@ hash_state_t *fnv_state_load(const char *buf)
         if ((long)buf % 4)
                 state->seed = (p[3] << 24) | (p[2] << 16) | (p[1] << 8) | p[0];
         else
-                state->seed = *(cmph_uint32 *)buf;
+                state->seed = cmph_load_u32(buf);
 	state->hashfunc = CMPH_HASH_FNV;
 	DEBUGP("Loaded fnv state with seed %u\n", state->seed);
 	return state;
@@ -117,7 +117,7 @@ cmph_uint32 fnv_state_packed_size(void)
  */
 cmph_uint32 fnv_hash_packed(void *fnv_packed, const char *k, cmph_uint32 keylen)
 {
-	hash_state_t state = { .seed = *(cmph_uint32*)fnv_packed };
+	hash_state_t state = { .seed = cmph_load_u32(fnv_packed) };
 	return fnv_hash(&state, k, keylen);
 }
 
@@ -129,7 +129,7 @@ cmph_uint32 fnv_hash_packed(void *fnv_packed, const char *k, cmph_uint32 keylen)
  */
 void fnv_hash_vector_packed(void *fnv_packed, const char *k, cmph_uint32 keylen, cmph_uint32 * hashes)
 {
-        hash_state_t state = { .seed = *(cmph_uint32*)fnv_packed };
+        hash_state_t state = { .seed = cmph_load_u32(fnv_packed) };
 	fnv_hash_vector(&state, k, keylen, hashes);
 }
 

@@ -574,12 +574,10 @@ void fch_pack(cmph_t *mphf, void *packed_mphf)
 	*((cmph_uint32 *) ptr) = data->b;
 	ptr += sizeof(data->b);
 
-	// packing p1
-	*((cmph_uint64 *)ptr) = (cmph_uint64)data->p1;
+	// packing p1 and p2, unaligned
+	memcpy(ptr, &(data->p1), sizeof(data->p1));
 	ptr += sizeof(data->p1);
-
-	// packing p2
-	*((cmph_uint64 *)ptr) = (cmph_uint64)data->p2;
+	memcpy(ptr, &(data->p2), sizeof(data->p2));
 	ptr += sizeof(data->p2);
 
 	// packing g
@@ -625,10 +623,10 @@ cmph_uint32 fch_search_packed(void *packed_mphf, const char *key, cmph_uint32 ke
 
 	cmph_uint32 b = *g_ptr++;
 
-	double p1 = (double)(*((cmph_uint64 *)g_ptr));
+	double p1, p2;
+	memcpy(&p1, g_ptr, sizeof(p1));
 	g_ptr += 2;
-
-	double p2 = (double)(*((cmph_uint64 *)g_ptr));
+	memcpy(&p2, g_ptr, sizeof(p2));
 	g_ptr += 2;
 
 	cmph_uint32 h1 = hash_packed(h1_ptr, h1_type, key, keylen) % m;
