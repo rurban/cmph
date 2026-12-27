@@ -11,6 +11,21 @@
 //#define DEBUG
 #include "debug.h"
 
+/* bits_vec is built and tested as 32-bit words (bit i = word[i>>5] bit i&31),
+   but scanned bytewise with the lookup tables. Byte k of that little-endian
+   layout is byte k^3 of a native big-endian word. */
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#define BITS_BYTE(table, i) ((table)[(i) ^ 3U])
+#else
+#define BITS_BYTE(table, i) ((table)[i])
+#endif
+#define BITS_BYTE_DEFINE \
+  "#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__\n" \
+  "#define BITS_BYTE(table, i) ((table)[(i) ^ 3U])\n" \
+  "#else\n" \
+  "#define BITS_BYTE(table, i) ((table)[i])\n" \
+  "#endif\n"
+
 #ifndef STEP_SELECT_TABLE
 #define STEP_SELECT_TABLE 128
 #endif
@@ -83,11 +98,11 @@ static inline void select_generate_sel_table(select_t * sel)
 		do 
 		{
 			old_part_sum = part_sum; 
-			part_sum += rank_lookup_table[bits_table[vec_idx]];
+			part_sum += rank_lookup_table[BITS_BYTE(bits_table, vec_idx)];
 			vec_idx++;
 		} while (part_sum <= one_idx);
 		
-		sel->select_table[sel_table_idx] = select_lookup_table[bits_table[vec_idx - 1]][one_idx - old_part_sum] + ((vec_idx - 1) << 3); // ((vec_idx - 1) << 3) = ((vec_idx - 1) * 8)
+		sel->select_table[sel_table_idx] = select_lookup_table[BITS_BYTE(bits_table, vec_idx - 1)][one_idx - old_part_sum] + ((vec_idx - 1) << 3); // ((vec_idx - 1) << 3) = ((vec_idx - 1) * 8)
 		one_idx += STEP_SELECT_TABLE ;
 		sel_table_idx++;
 	};
@@ -171,17 +186,17 @@ static inline cmph_uint32 _select_query(cmph_uint8 * bits_table, cmph_uint32 * s
 	vec_byte_idx = vec_bit_idx >> 3; // vec_bit_idx / 8
 	
 	one_idx &= MASK_STEP_SELECT_TABLE; // one_idx %= STEP_SELECT_TABLE == one_idx &= MASK_STEP_SELECT_TABLE
-	one_idx += rank_lookup_table[bits_table[vec_byte_idx] & ((1 << (vec_bit_idx & 0x7)) - 1)];
+	one_idx += rank_lookup_table[BITS_BYTE(bits_table, vec_byte_idx) & ((1 << (vec_bit_idx & 0x7)) - 1)];
 	part_sum = 0;
 	
 	do
 	{
 		old_part_sum = part_sum; 
-		part_sum += rank_lookup_table[bits_table[vec_byte_idx]];
+		part_sum += rank_lookup_table[BITS_BYTE(bits_table, vec_byte_idx)];
 		vec_byte_idx++;		
 	}while (part_sum <= one_idx);
 	
-	return select_lookup_table[bits_table[vec_byte_idx - 1]][one_idx - old_part_sum] + ((vec_byte_idx-1) << 3);
+	return select_lookup_table[BITS_BYTE(bits_table, vec_byte_idx - 1)][one_idx - old_part_sum] + ((vec_byte_idx-1) << 3);
 }
 
 cmph_uint32 select_query(select_t * sel, cmph_uint32 one_idx)
@@ -196,18 +211,18 @@ static inline cmph_uint32 _select_next_query(cmph_uint8 * bits_table, cmph_uint3
 	
 	vec_byte_idx = vec_bit_idx >> 3;
 	
-	one_idx = rank_lookup_table[bits_table[vec_byte_idx] & ((1U << (vec_bit_idx & 0x7)) - 1U)] + 1U;
+	one_idx = rank_lookup_table[BITS_BYTE(bits_table, vec_byte_idx) & ((1U << (vec_bit_idx & 0x7)) - 1U)] + 1U;
 	part_sum = 0;
 	
 	do
 	{
 		old_part_sum = part_sum; 
-		part_sum += rank_lookup_table[bits_table[vec_byte_idx]];
+		part_sum += rank_lookup_table[BITS_BYTE(bits_table, vec_byte_idx)];
 		vec_byte_idx++;
 		
 	}while (part_sum <= one_idx);
 	
-	return select_lookup_table[bits_table[(vec_byte_idx - 1)]][(one_idx - old_part_sum)] + ((vec_byte_idx - 1) << 3);
+	return select_lookup_table[BITS_BYTE(bits_table, (vec_byte_idx - 1))][(one_idx - old_part_sum)] + ((vec_byte_idx - 1) << 3);
 }
 
 cmph_uint32 select_next_query(select_t * sel, cmph_uint32 vec_bit_idx)
@@ -276,6 +291,7 @@ static void _select_query_compile(FILE* out, const char packed)
   if (packed)
       fprintf(out,
           "\n#define BITS_TABLE_SIZE(n, bits_length) ((n * bits_length + 31) >> 5)\n");
+  fprintf(out, BITS_BYTE_DEFINE);
   fprintf(out,
 	  "#define NBITS_STEP_SELECT_TABLE %u\n", NBITS_STEP_SELECT_TABLE);
   fprintf(out, "#define MASK_STEP_SELECT_TABLE 0x%x // 0x7f = 127\n\n", MASK_STEP_SELECT_TABLE);
@@ -292,17 +308,17 @@ static void _select_query_compile(FILE* out, const char packed)
       "\n"
       "    one_idx &= MASK_STEP_SELECT_TABLE;\n"
       "    //assert(vec_byte_idx < bits_table_size);\n"
-      "    one_idx += rank_lookup_table[bits_table[vec_byte_idx] &\n"
+      "    one_idx += rank_lookup_table[BITS_BYTE(bits_table, vec_byte_idx) &\n"
       "                   ((1 << (vec_bit_idx & 0x7)) - 1)];\n"
       "    part_sum = 0;\n"
       "    do {\n"
       "        old_part_sum = part_sum;\n"
       "        //assert(vec_byte_idx < bits_table_size);\n"
-      "        part_sum += rank_lookup_table[bits_table[vec_byte_idx]];\n"
+      "        part_sum += rank_lookup_table[BITS_BYTE(bits_table, vec_byte_idx)];\n"
       "        vec_byte_idx++;\n"
       "    } while (part_sum <= one_idx);\n"
       "\n"
-      "    return select_lookup_table[bits_table[vec_byte_idx - 1]]\n"
+      "    return select_lookup_table[BITS_BYTE(bits_table, vec_byte_idx - 1)]\n"
       "               [one_idx - old_part_sum] + ((vec_byte_idx-1) << 3);\n"
       "}\n"
       "static inline uint32_t get_bits_value(const uint32_t *bits_table, const uint32_t index,\n"
@@ -325,16 +341,16 @@ static void _select_query_compile(FILE* out, const char packed)
       "    uint32_t vec_byte_idx, one_idx;\n"
       "    uint32_t part_sum, old_part_sum;\n"
       "    vec_byte_idx = vec_bit_idx >> 3;\n"
-      "    one_idx = rank_lookup_table[bits_table[vec_byte_idx] &\n"
+      "    one_idx = rank_lookup_table[BITS_BYTE(bits_table, vec_byte_idx) &\n"
       "                  ((1U << (vec_bit_idx & 0x7)) - 1U)] + 1U;\n"
       "    part_sum = 0;\n"
       "    do {\n"
       "    	old_part_sum = part_sum;\n"
-      "    	part_sum += rank_lookup_table[bits_table[vec_byte_idx]];\n"
+      "    	part_sum += rank_lookup_table[BITS_BYTE(bits_table, vec_byte_idx)];\n"
       "    	vec_byte_idx++;\n"
       "    } while (part_sum <= one_idx);\n"
       "\n"
-      "    return select_lookup_table[bits_table[(vec_byte_idx - 1)]]\n"
+      "    return select_lookup_table[BITS_BYTE(bits_table, (vec_byte_idx - 1))]\n"
       "               [(one_idx - old_part_sum)] + ((vec_byte_idx - 1) << 3);\n"
       "}\n");
 }
