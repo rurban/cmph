@@ -214,7 +214,7 @@ cmph_t *bmz8_new(cmph_config_t *mph, double c)
 		h1 = hash(bmz8->hashes[0], key, keylen) % bmz8->n;
 		h2 = hash(bmz8->hashes[1], key, keylen) % bmz8->n;
 		if (h1 == h2 && ++h2 >= bmz8->n) h2 = 0;
-		h = bmz8->g[h1] + bmz8->g[h2];
+		h = (cmph_uint8)(bmz8->g[h1] + bmz8->g[h2]); // as in bmz8_search
 		DEBUGP("%u: %u\n", i, h);
 		assert(h < bmz8->m);
 		ordering_table[h] = i;
@@ -531,7 +531,7 @@ int bmz8_compile(cmph_t *mphf, cmph_config_t *mph, FILE *out)
 	       cmph_hash_names[mph->hashfuncs[1]], data->hashes[1]->seed,
 	       data->n);
 	printf("    if (h1 == h2 && ++h2 >= %u) h2 = 0;\n", data->n);
-	printf("    return (g[h1] + g[h2]) /* %% %u */;\n", data->m);
+	printf("    return (uint8_t)(g[h1] + g[h2]) /* %% %u */;\n", data->m);
 	printf("};\n");
 	if (mphf->o) {
 		uint32_compile(out, "ordering_table", mphf->o, data->m);
@@ -652,7 +652,7 @@ cmph_uint8 bmz8_search(cmph_t *mphf, const char *key, cmph_uint32 keylen)
 	cmph_uint8 h1 = (cmph_uint8)(hash(bmz8->hashes[0], key, keylen) % bmz8->n);
 	cmph_uint8 h2 = (cmph_uint8)(hash(bmz8->hashes[1], key, keylen) % bmz8->n);
 	DEBUGP("key: %s h1: %u h2: %u\n", key, h1, h2);
-	if (h1 == h2 && ++h2 > bmz8->n) h2 = 0;
+	if (h1 == h2 && ++h2 >= bmz8->n) h2 = 0;
 	DEBUGP("key: %s g[h1]: %u g[h2]: %u edges: %u\n", key, bmz8->g[h1], bmz8->g[h2], bmz8->m);
 	return (cmph_uint8)(bmz8->g[h1] + bmz8->g[h2]); // TODO no % bmz8->m ?
 }
@@ -742,6 +742,6 @@ cmph_uint8 bmz8_search_packed(void *packed_mphf, const char *key, cmph_uint32 ke
 	cmph_uint8 h1 = (cmph_uint8)(hash_packed(h1_ptr, h1_type, key, keylen) % n);
 	cmph_uint8 h2 = (cmph_uint8)(hash_packed(h2_ptr, h2_type, key, keylen) % n);
 	DEBUGP("key: %s h1: %u h2: %u\n", key, h1, h2);
-	if (h1 == h2 && ++h2 > n) h2 = 0;
+	if (h1 == h2 && ++h2 >= n) h2 = 0;
 	return (cmph_uint8)(g_ptr[h1] + g_ptr[h2]);
 }
