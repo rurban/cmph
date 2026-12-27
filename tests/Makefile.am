@@ -1,5 +1,6 @@
 TESTS = $(check_PROGRAMS) cmph_tests cmph_compile_tests cmph_benchmark_tests
-check_PROGRAMS = graph_tests select_tests compressed_seq_tests compressed_rank_tests cmph_benchmark_test
+check_PROGRAMS = graph_tests select_tests compressed_seq_tests compressed_rank_tests cmph_benchmark_test \
+	hash_packed_tests
 noinst_PROGRAMS = packed_mphf_tests mphf_tests mphf_ordering
 EXTRA_DIST = cmph_tests.in cmph_compile_tests.in cmph_compile_run.c compile_run.in
 
@@ -8,6 +9,9 @@ AM_CPPFLAGS = -I$(top_srcdir)/src
 cmph_tests: mphf_tests
 graph_tests_SOURCES = graph_tests.c
 graph_tests_LDADD = ../src/libcmph.la
+
+hash_packed_tests_SOURCES = hash_packed_tests.c
+hash_packed_tests_LDADD = ../src/libcmph.la
 
 packed_mphf_tests_SOURCES = packed_mphf_tests.c
 packed_mphf_tests_LDADD = ../src/libcmph.la

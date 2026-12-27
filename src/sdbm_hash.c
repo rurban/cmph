@@ -90,10 +90,8 @@ void sdbm_hash_vector(hash_state_t *state, const char *k, cmph_uint32 keylen, cm
 
 cmph_uint32 sdbm_hash_packed(void *packed, const char *k, cmph_uint32 keylen)
 {
-	cmph_uint32 hashes[3];
-        hash_state_t state = { .seed = *(cmph_uint32*)packed };
-	sdbm_hash_vector(&state, k, keylen, hashes);
-	return hashes[2];
+	hash_state_t state = { .seed = *(cmph_uint32*)packed };
+	return sdbm_hash(&state, k, keylen);
 }
 
 void sdbm_hash_vector_packed(void *packed, const char *k, cmph_uint32 keylen, cmph_uint32 * hashes)

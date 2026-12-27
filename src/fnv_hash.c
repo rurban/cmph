@@ -117,10 +117,8 @@ cmph_uint32 fnv_state_packed_size(void)
  */
 cmph_uint32 fnv_hash_packed(void *fnv_packed, const char *k, cmph_uint32 keylen)
 {
-	cmph_uint32 hashes[3];
-        hash_state_t state = { .seed = *(cmph_uint32*)fnv_packed };
-	fnv_hash_vector(&state, k, keylen, hashes);
-	return hashes[2];
+	hash_state_t state = { .seed = *(cmph_uint32*)fnv_packed };
+	return fnv_hash(&state, k, keylen);
 }
 
 /** \fn fnv_hash_vector_packed(void *fnv_packed, const char *k, cmph_uint32 keylen, cmph_uint32 * hashes);

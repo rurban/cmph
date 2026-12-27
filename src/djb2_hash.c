@@ -109,10 +109,8 @@ cmph_uint32 djb2_state_packed_size(void)
  */
 cmph_uint32 djb2_hash_packed(void *packed, const char *k, cmph_uint32 keylen)
 {
-	cmph_uint32 hashes[3];
-        hash_state_t state = { .seed = *(cmph_uint32*)packed };
-	djb2_hash_vector(&state, k, keylen, hashes);
-	return hashes[2];
+	hash_state_t state = { .seed = *(cmph_uint32*)packed };
+	return djb2_hash(&state, k, keylen);
 }
 
 /** \fn djb2_hash_vector_packed(void *djb2_packed, const char *k, cmph_uint32 keylen, cmph_uint32 * hashes);

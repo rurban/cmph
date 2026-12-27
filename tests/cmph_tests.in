@@ -86,6 +86,8 @@ for a in $algos; do
             echo "** mphf_tests -a $a -f $f $words"
             # shellcheck disable=SC2086
             ./mphf_tests -a "$a" -f $f "$words"
+            echo "** packed_mphf_tests $words"
+            ./packed_mphf_tests "$words" >/dev/null
 
             case "$a" in
                 chd|bdz|bmz|fch|chd_ph|bdz_ph|bmz8|brz)

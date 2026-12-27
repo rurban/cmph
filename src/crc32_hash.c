@@ -218,10 +218,8 @@ hash_state_t *crc32_state_load(const char *buf)
 
 cmph_uint32 crc32_hash_packed(void *packed, const char *k, cmph_uint32 keylen)
 {
-	cmph_uint32 hashes[3];
-        hash_state_t state = { .seed = *(cmph_uint32*)packed };
-	crc32_hash_vector(&state, k, keylen, hashes);
-	return hashes[2];
+	hash_state_t state = { .seed = *(cmph_uint32*)packed };
+	return crc32_hash(&state, k, keylen);
 }
 
 void crc32_hash_vector_packed(void *packed, const char *k, cmph_uint32 keylen, cmph_uint32 * hashes)
