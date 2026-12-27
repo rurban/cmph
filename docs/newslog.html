@@ -52,6 +52,9 @@ table.center {margin-left:auto; margin-right:auto;}
 <li>Hash seeds use the full random range: bmz failed on small key sets since
   2.1.0, which drew only as many seeds as graph vertices.
 </li>
+<li>Fixed packed bmz and chm functions with a single hash function (crash),
+  and packed djb2, fnv, sdbm and crc32 hashes, which differed from unpacked.
+</li>
 <li>The installed cmph.h compiles again (it included the build's config.h).
 </li>
 <li>The ABI changed since 2.0, so the soname is now libcmph.so.1.
