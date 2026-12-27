@@ -49,6 +49,13 @@ table.center {margin-left:auto; margin-right:auto;}
 </li>
 <li>bmz8: fixed -r (ordering table) and an out-of-bounds read in search.
 </li>
+<li>Hash seeds use the full random range: bmz failed on small key sets since
+  2.1.0, which drew only as many seeds as graph vertices.
+</li>
+<li>The installed cmph.h compiles again (it included the build's config.h).
+</li>
+<li>The ABI changed since 2.0, so the soname is now libcmph.so.1.
+</li>
 <li>The license text is the LGPL 2.1: fixed COPYING and the stray preamble.
 </li>
 <li>Tests fail on errors, use fixed seeds, and print information to stdout.

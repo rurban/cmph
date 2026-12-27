@@ -98,6 +98,10 @@ The CMPH Library encapsulates the newest and more efficient algorithms in an eas
   -R now refuses non-minimal functions (bdz_ph, chd_ph).
 - cmph -s seed is honored now; the same seed builds the same function.
 - bmz8: fixed -r (ordering table) and an out-of-bounds read in search.
+- Hash seeds use the full random range: bmz failed on small key sets since
+  2.1.0, which drew only as many seeds as graph vertices.
+- The installed cmph.h compiles again (it included the build's config.h).
+- The ABI changed since 2.0, so the soname is now libcmph.so.1.
 - The license text is the LGPL 2.1: fixed COPYING and the stray preamble.
 - Tests fail on errors, use fixed seeds, and print information to stdout.
 
@@ -421,5 +425,5 @@ Nivio Ziviani (nivio@dcc.ufmg.br)
 
 Reini Urban (https://github.com/rurban/)
 
-Last Updated: Sun Dec 27 23:23:24 2026
+Last Updated: Sun Dec 27 23:36:52 2026
 
