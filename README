@@ -89,6 +89,22 @@ The CMPH Library encapsulates the newest and more efficient algorithms in an eas
 ----------------------------------------
 
 
+	News for version 2.1.2
+	======================
+
+- Fixed chd on big-endian systems (s390x): the select structure was scanned
+  with little-endian byte order, which gave out-of-range indices.
+- Fixed cmph -R: it crashed, and the reordered keys file had the wrong order.
+  -R now refuses non-minimal functions (bdz_ph, chd_ph).
+- cmph -s seed is honored now; the same seed builds the same function.
+- bmz8: fixed -r (ordering table) and an out-of-bounds read in search.
+- The license text is the LGPL 2.1: fixed COPYING and the stray preamble.
+- Tests fail on errors, use fixed seeds, and print information to stdout.
+
+
+----------------------------------------
+
+
 	News for version 2.1.1
 	======================
 
@@ -405,5 +421,5 @@ Nivio Ziviani (nivio@dcc.ufmg.br)
 
 Reini Urban (https://github.com/rurban/)
 
-Last Updated: Sun Dec 27 20:17:05 2026
+Last Updated: Sun Dec 27 23:23:24 2026
 

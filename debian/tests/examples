@@ -1,0 +1,23 @@
+#!/bin/sh
+# Make sure that the examples compile and run
+
+cd $AUTOPKGTEST_TMP
+# These examples require a key file
+cat << __EOF__ > keys.txt
+aaaaaaaaaa
+bbbbbbbbbb
+cccccccccc
+dddddddddd
+eeeeeeeeee
+ffffffffff
+gggggggggg
+hhhhhhhhhh
+iiiiiiiiii
+jjjjjjjjjj
+__EOF__
+
+for file in  /usr/share/doc/libcmph-dev/examples/*.c ; do
+    rm -f a ;
+    gcc $(dpkg-buildflags --get CFLAGS) $(dpkg-buildflags --get LDFLAGS) -o a ${file} -l cmph \
+        && ./a;
+done

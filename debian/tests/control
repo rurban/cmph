@@ -1,0 +1,6 @@
+Tests: unit-tests
+Depends: @, @builddeps@
+Restrictions: allow-stderr
+
+Tests: examples
+Depends: @, build-essential

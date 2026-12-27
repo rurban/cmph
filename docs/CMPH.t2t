@@ -36,7 +36,7 @@ Minimum perfect hashing tool
   -o	 name of C file (default: stdout)
   -p	 name of C functions prefix (default: cmph_c_)
   -r     create an ordering table for the key indices
-  -R     create an ordered keyfile
+  -R     create an ordered keyfile, where line i hashes to i (minimal algos only)
   -s	 random seed
   -m	 minimum perfect hash function .mph file
   -M	 main memory availability (in MB) used in BRZ algorithm

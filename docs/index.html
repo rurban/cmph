@@ -195,6 +195,30 @@ The CMPH Library encapsulates the newest and more efficient algorithms in an eas
 
 </section>
 <section>
+<h2>News for version 2.1.2</h2>
+
+<ul>
+<li>Fixed chd on big-endian systems (s390x): the select structure was scanned
+  with little-endian byte order, which gave out-of-range indices.
+</li>
+<li>Fixed cmph -R: it crashed, and the reordered keys file had the wrong order.
+  -R now refuses non-minimal functions (bdz_ph, chd_ph).
+</li>
+<li>cmph -s seed is honored now; the same seed builds the same function.
+</li>
+<li>bmz8: fixed -r (ordering table) and an out-of-bounds read in search.
+</li>
+<li>The license text is the LGPL 2.1: fixed COPYING and the stray preamble.
+</li>
+<li>Tests fail on errors, use fixed seeds, and print information to stdout.
+<p></p>
+</li>
+</ul>
+
+<hr class="light">
+
+</section>
+<section>
 <h2>News for version 2.1.1</h2>
 
 <ul>
@@ -635,7 +659,7 @@ Enjoy!
 </p>
 <a href="http://sourceforge.net"><img src="http://sourceforge.net/sflogo.php?group_id=96251&type=1" width="88" height="31" border="0" alt="SourceForge.net Logo" /> </a>
 <p>
-Last Updated: Sun Dec 27 22:57:56 2026
+Last Updated: Sun Dec 27 23:23:24 2026
 </p>
 <script type="text/javascript">
 var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");

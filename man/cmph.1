@@ -1,4 +1,4 @@
-.TH CMPH "1" "December 2026" "cmph 2.1.1" "User Commands"
+.TH CMPH "1" "December 2026" "cmph 2.1.2" "User Commands"
 .SH NAME
 cmph \- minimum perfect hashing tool
 .SH SYNOPSIS
@@ -55,7 +55,8 @@ Generate a C file
 create an ordering table for the key indices
 .TP
 \fB\-R\fR
-create an ordered keyfile
+create an ordered keyfile, where the key on line i hashes to i.
+Only for minimal algorithms, not bdz_ph or chd_ph
 .TP
 \fB\-s\fR
 Random seed

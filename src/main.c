@@ -51,7 +51,7 @@ void usage_long(const char *prg)
 	fprintf(stderr, "  -o\t name of C file (default: stdout)\n");
 	fprintf(stderr, "  -p\t name of C functions prefix (default: cmph_c_)\n");
 	fprintf(stderr, "  -r\t create an ordering table for the key indices\n");
-	fprintf(stderr, "  -R\t create an ordered keyfile\n");
+	fprintf(stderr, "  -R\t create an ordered keyfile, where line i hashes to i (minimal algos only)\n");
 	fprintf(stderr, "  -s\t random seed\n");
 	fprintf(stderr, "  -m\t minimum perfect hash function file \n");
 	fprintf(stderr, "  -M\t main memory availability (in MB) used in BRZ algorithm \n");

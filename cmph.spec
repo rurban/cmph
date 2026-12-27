@@ -1,13 +1,11 @@
 Name:           cmph
-Version:        2.1.1
+Version:        2.1.2
 Release:        1%{?dist}
 Summary:        C Minimal Perfect Hashing Library
 
-License:        LGPL-2.0-only OR MPL-1.1
+License:        LGPL-2.1-only OR MPL-1.1
 URL:            https://github.com/rurban/cmph
 Source0:        https://github.com/rurban/cmph/releases/download/%{version}/%{name}-%{version}.tar.gz
-# https://github.com/rurban/cmph/commit/c113958c71a0af8844714089395c26c24e2c9fef: fix chd on big-endian
-Patch0:         0001-select-fix-bytewise-bits_vec-scan-on-big-endian.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -46,7 +44,7 @@ find %{buildroot} -name '*.la' -delete
 %license COPYING LGPL-2 MPL-1.1
 %doc AUTHORS README
 %{_bindir}/cmph
-%{_libdir}/libcmph.so.0*
+%{_libdir}/libcmph.so.1*
 %{_mandir}/man1/cmph.1*
 
 %files devel
@@ -58,5 +56,9 @@ find %{buildroot} -name '*.la' -delete
 %{_libdir}/pkgconfig/cmph.pc
 
 %changelog
+* Sun Dec 27 2026 Reini Urban <reini.urban@gmail.com> - 2.1.2-1
+- Update to 2.1.2
+- License is LGPL-2.1-only OR MPL-1.1
+
 * Sun Dec 27 2026 Reini Urban <reini.urban@gmail.com> - 2.1.1-1
 - Update to 2.1.1
