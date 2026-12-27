@@ -9,13 +9,13 @@ uint32_t cmph_c_order(uint32_t index);
 
 int main(int argc, char **argv) {
     if (argc < 3) {
-        fprintf(stderr, "Usage: ./cmph_compile_run algo_base words [have_ordering_table]\n");
+        fprintf(stderr, "Usage: ./cmph_compile_run algo_base words [have_ordering_table|R]\n");
         exit(1);
     }
     FILE *f = fopen(argv[2], "r");
     if (!f) {
         perror("fopen");
-        fprintf(stderr, "Usage: ./cmph_compile_run algo_base words [have_ordering_table]\n");
+        fprintf(stderr, "Usage: ./cmph_compile_run algo_base words [have_ordering_table|R]\n");
         exit(1);
     }
     // some funcs over-allocate. we need an exported cmph_c_size()
@@ -36,7 +36,9 @@ int main(int argc, char **argv) {
 
     if ((p = strchr(algo, '_')))
         *p = '\0';
-    is_order_preserving = strcmp(algo, "chm") == 0;
+    // R: words were reordered by cmph -R, so key l must hash to l
+    is_order_preserving = strcmp(algo, "chm") == 0
+        || (argc == 4 && strcmp(argv[3], "R") == 0);
 #ifdef ORDERING
     has_ordering_table = argc == 4 && !is_order_preserving;
 #endif

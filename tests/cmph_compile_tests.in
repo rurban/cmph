@@ -8,9 +8,9 @@ set -e
 N=10000
 WORDS=/usr/share/dict/words
 
-test -e _cwords || head -n "$N" <"${WORDS}" >_cwords
-test -e _cwords1000 || head -n 1000 <"${WORDS}" >_cwords1000
-test -e _cwords100 || head -n 100 <"${WORDS}" >_cwords100
+head -n "$N" <"${WORDS}" >_cwords
+head -n 1000 <"${WORDS}" >_cwords1000
+head -n 100  <"${WORDS}" >_cwords100
 
 while getopts "a:f:" opt
 do
@@ -41,7 +41,7 @@ fi
 
 for a in $algos; do
     if [ "$a" = "bmz8" ]; then
-        words=_words100
+        words=_cwords100
         nwords=100
     elif [ "$a" = "fch" ]; then
         rm -f _cwords1000.mph
@@ -55,11 +55,16 @@ for a in $algos; do
         fail=
         args="$f"
         base="${a}_${f}"
-        echo "** cmph -C -a $a -f $f $words"
-        # a retry often helps
+        # fixed seeds, so the -Cr/-CR runs below build the same function
+        echo "** cmph -C -a $a -f $f -s 1 $words"
         # shellcheck disable=SC2086
-        ../src/cmph -C -a "$a" -f $f "$words" >"$base.c" || \
-            ../src/cmph -C -a "$a" -f $f "$words" >"$base.c" || fail=1
+        if ../src/cmph -C -a "$a" -f $f -s 1 "$words" >"$base.c"; then
+            f="$f -s 1"
+        elif ../src/cmph -C -a "$a" -f $f -s 2 "$words" >"$base.c"; then
+            f="$f -s 2"
+        else
+            fail=1
+        fi
         if [ -n "$fail" ]
         then
             fail=
@@ -101,27 +106,25 @@ for a in $algos; do
                 chd|bdz|bmz|fch|chd_ph|bdz_ph|bmz8|brz)
                     echo "Test ordering table"
                     echo "** cmph -Cr -a $a -f $f -o $base.c $words"
-                    ../src/cmph -Cr -a "$a" -f $f -o "$base.c" "$words" || \
-                        ../src/cmph -Cr -a "$a" -f $f -o "$base.c" "$words" || fail=1
-                    if [ -z "$fail" ]
-                    then
-                        echo "** cc -O2 -Wall -Wextra -c -I@top_srcdir@/src $base.c"
-                        cc -O2 -Wall -Wextra -DORDERING -c -I"@top_srcdir@/src" "$base.c"
-                        echo "** compile_run $base $words $nwords"
-                        ./compile_run "$base" "$words" "$nwords" && rm "$base.c" "$base.o" || fail=1
-                        [ -n "$fail" ] && exit 1
-                    fi
-                    echo "Test reordered keyfile"
-                    echo "** cmph -CR -a $a -f $f -o $base.c $words"
-                    ../src/cmph -CR -a "$a" -f $f -o "$base.c" "$words" || \
-                        ../src/cmph -CR -a "$a" -f $f -o "$base.c" "$words" || fail=1
-                    if [ -z "$fail" ]
-                    then
+                    # shellcheck disable=SC2086
+                    ../src/cmph -Cr -a "$a" -f $f -o "$base.c" "$words"
+                    echo "** cc -O2 -Wall -Wextra -c -I@top_srcdir@/src $base.c"
+                    cc -O2 -Wall -Wextra -DORDERING -c -I"@top_srcdir@/src" "$base.c"
+                    echo "** compile_run $base $words $nwords"
+                    ./compile_run "$base" "$words" "$nwords"
+                    rm "$base.c" "$base.o"
+                    if [ "$a" = chd_ph ] || [ "$a" = bdz_ph ]; then
+                        echo "Skip reordered keyfile for non-minimal $a"
+                    else
+                        echo "Test reordered keyfile"
+                        echo "** cmph -CR -a $a -f $f -o $base.c $words"
+                        # shellcheck disable=SC2086
+                        ../src/cmph -CR -a "$a" -f $f -o "$base.c" "$words"
                         echo "** cc -O2 -Wall -Wextra -c -I@top_srcdir@/src $base.c"
                         cc -O2 -Wall -Wextra -c -I"@top_srcdir@/src" "$base.c"
-                        echo "** compile_run $base ${words}_${a}.ord $nwords"
-                        ./compile_run "$base" "${words}_${a}.ord" "$nwords" && rm "$base.c" "$base.o" "${words}_${a}.ord" || fail=1
-                        [ -n "$fail" ] && exit 1
+                        echo "** compile_run $base ${words}_${a}.ord R"
+                        ./compile_run "$base" "${words}_${a}.ord" R
+                        rm "$base.c" "$base.o" "${words}_${a}.ord"
                     fi
                     ;;
                 chm) echo "Skip ordering table test for $a" ;;

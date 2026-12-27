@@ -82,34 +82,53 @@ cmph_uint32 reorder_keyfile(cmph_io_adapter_t *source, cmph_uint32 *o, FILE *reo
 		return 1;
 	}
 	DEBUGP("reorder_keyfile for the %u keys\n", source->nkeys);
-	for (cmph_uint32 j = 0; j < source->nkeys; ++j) { // index
-		for (i = 0; i < source->nkeys; ++i) {  // line
-			cmph_uint32 buflen = 0;
-			if (j == o[i]) {
-				char *buf;
-				int len = source->read(source->data, &buf, &buflen);
-				if (len >= 0) {
-					DEBUGP("found \"%.*s\" [%u] at line %u\n", (int)buflen, buf, j, i);
-				} else {
-					DEBUGP("error with \"%.*s\" [%u] at line %u\n", (int)buflen, buf, j, i);
-				}
-				fprintf(reordered_fd, "%.*s\n", (int)buflen, buf);
-				free(buf);
-				break;
-			} else { // optim: skip allocating buf. just fgets and continue
-				source->read(source->data, NULL, &buflen);
-			}
+	// o[h] is the line of the key with hash h. The reordered file has that key
+	// at line h, so line i goes to pos[i] with o[pos[i]] == i.
+	char **keys = (char **)calloc(source->nkeys, sizeof(char *));
+	cmph_uint32 *keylens = (cmph_uint32 *)calloc(source->nkeys, sizeof(cmph_uint32));
+	cmph_uint32 *pos = (cmph_uint32 *)malloc(source->nkeys * sizeof(cmph_uint32));
+	if (!keys || !keylens || !pos) {
+		free(keys);
+		free(keylens);
+		free(pos);
+		fprintf(stderr, "Reordering: out of memory\n");
+		return 1;
+	}
+	memset(pos, 0xff, source->nkeys * sizeof(cmph_uint32));
+	for (i = 0; i < source->nkeys; ++i) {
+		if (o[i] >= source->nkeys || pos[o[i]] != UINT_MAX) {
+			fprintf(stderr, "Reordering: invalid ordering table entry %u at %u\n", o[i], i);
+			err++;
+			continue;
 		}
-		// check progress or abort
-		if (i == source->nkeys - 1) {
-			fprintf(stderr, "Reordering: Did not find key %u at line %u in keys file\n",
-				j, o[j]);
+		pos[o[i]] = i;
+	}
+	source->rewind(source->data);
+	for (i = 0; i < source->nkeys; ++i) {
+		char *buf = NULL;
+		cmph_uint32 buflen = 0;
+		if (source->read(source->data, &buf, &buflen) < 0 || pos[i] == UINT_MAX) {
+			fprintf(stderr, "Reordering: no index for line %u\n", i);
+			free(buf);
+			err++;
+			continue;
+		}
+		keys[pos[i]] = buf;
+		keylens[pos[i]] = buflen;
+	}
+	free(pos);
+	for (i = 0; i < source->nkeys; ++i) {
+		if (!keys[i]) {
+			fprintf(stderr, "Reordering: Did not find key %u in keys file\n", i);
 			fprintf(reordered_fd, "\n");
 			err++;
-			//break;
+			continue;
 		}
-		source->rewind(source->data);
+		fprintf(reordered_fd, "%.*s\n", (int)keylens[i], keys[i]);
+		free(keys[i]);
 	}
+	free(keys);
+	free(keylens);
 	source->rewind(source->data);
 	return err;
 }
@@ -375,13 +394,14 @@ int main(int argc, char **argv)
 		int fd = open("/dev/urandom", O_RDONLY);
 		int nread = read(fd, &seed, sizeof(seed));
 		assert(nread == (int)sizeof(seed));
-	        srand(seed);
+		close(fd);
 #else
 		struct timespec ts;
 		clock_gettime(CLOCK_REALTIME, &ts);
-	        srand((unsigned)ts.tv_sec ^ ts.tv_nsec ^ (unsigned int)(uintptr_t)&ts);
+		seed = (unsigned)ts.tv_sec ^ ts.tv_nsec ^ (unsigned int)(uintptr_t)&ts;
 #endif
 	}
+	srand(seed);
 	if (verbosity)
 		printf("Using seed %u\n", seed);
 	if (nkeys == UINT_MAX)
@@ -463,7 +483,12 @@ int main(int argc, char **argv)
 				cmph_io_nlfile_adapter_destroy(source);
 				return -1;
 			}
-			int errs = reorder_keyfile(source, ordering_table, reordered_fd);
+			if (cmph_size(mphf) != source->nkeys) {
+				fprintf(stderr, "-R needs a minimal perfect hash function, %s has %u slots for %u keys\n",
+					cmph_names[mph_algo], cmph_size(mphf), source->nkeys);
+				errs = 1;
+			} else
+				errs = reorder_keyfile(source, ordering_table, reordered_fd);
 			if (verbosity) {
 				if (!errs)
 					printf("Wrote %s\n", reordered_keyfile);

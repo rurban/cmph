@@ -21,16 +21,17 @@
 
 void usage(const char *prg)
 {
-	fprintf(stderr, "usage: %s [-v] [-h] [-V] [-k nkeys] [-m file.mph] [-a algorithm] [-f hash_function] keysfile\n", prg);
+	fprintf(stderr, "usage: %s [-v] [-h] [-V] [-R] [-k nkeys] [-m file.mph] [-a algorithm] [-f hash_function] keysfile\n", prg);
 }
 void usage_long(const char *prg)
 {
 	cmph_uint32 i;
-	fprintf(stderr, "usage: %s [-v] [-h] [-V] [-k nkeys] [-m file.mph] [-a algorithm] [-f hash_function] keysfile\n", prg);
+	fprintf(stderr, "usage: %s [-v] [-h] [-V] [-R] [-k nkeys] [-m file.mph] [-a algorithm] [-f hash_function] keysfile\n", prg);
 	fprintf(stderr, "MPHFs testing tool\n\n"); 
 	fprintf(stderr, "  -h\t print this help message\n");
 	fprintf(stderr, "  -V\t print version number and exit\n");
 	fprintf(stderr, "  -v\t increase verbosity (may be used multiple times)\n");
+	fprintf(stderr, "  -R\t keysfile was reordered by cmph -R: expect key i to hash to i\n");
 	fprintf(stderr, "  -k\t number of keys\n");
 	fprintf(stderr, "  -m\t minimum perfect hash function file\n");
 	fprintf(stderr, "  -a\t algorithm - valid values are\n");
@@ -43,6 +44,7 @@ void usage_long(const char *prg)
 int main(int argc, char **argv)
 {
 	char verbosity = 0;
+	char reordered = 0;
 	char *mphf_file = NULL;
 	const char *keys_file = NULL;
 	FILE *mphf_fd = stdout;
@@ -58,7 +60,7 @@ int main(int argc, char **argv)
 	cmph_io_adapter_t *source;
 	while (1)
 	{
-		char ch = (char)getopt(argc, argv, "hVvs:k:m:f:a:");
+		char ch = (char)getopt(argc, argv, "hVvRs:k:m:f:a:");
 		if (ch == -1) break;
 		switch (ch)
 		{
@@ -141,6 +143,9 @@ int main(int argc, char **argv)
 				break;
 			case 'v':
 				++verbosity;
+				break;
+			case 'R':
+				reordered = 1;
 				break;
 			case 'V':
 				printf("%s\n", VERSION);
@@ -234,7 +239,7 @@ int main(int argc, char **argv)
 			hasharray[h] = 1;
 		// with the order-preserving algo CHM or the optional ordering_table,
 		// check h against the key index also.
-		if (mph_algo == CMPH_CHM) {
+		if (mph_algo == CMPH_CHM || reordered) {
 			if (i != h) {
 				fprintf(stderr, "Keys are not in the right order: %u, expected %u\n", h, i);
 				ret = 1;

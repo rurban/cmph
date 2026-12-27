@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 echo "** cc @CFLAGS@ -I@abs_top_srcdir@/src @srcdir@/cmph_compile_run.c $1.c -o cmph_compile_run"
-if [ -n "$3" ]
+if [ -n "$3" ] && [ "$3" != R ]
 then
     @CC@ @CFLAGS@ -DORDERING -I"@abs_top_srcdir@/src" "@abs_srcdir@"/cmph_compile_run.c "$1.c" -o cmph_compile_run
 else

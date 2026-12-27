@@ -5,9 +5,9 @@ set -e
 N=10000
 WORDS=/usr/share/dict/words
 
-test -e _words || head -n "$N"     <"$WORDS" >_words
-test -e _words1000 || head -n 1000 <"$WORDS" >_words1000
-test -e _words100 || head -n 100   <"$WORDS" >_words100
+head -n "$N"   <"$WORDS" >_words
+head -n 1000   <"$WORDS" >_words1000
+head -n 100    <"$WORDS" >_words100
 
 while getopts "a:f:" opt
 do
@@ -47,10 +47,15 @@ for a in $algos; do
     fi
     for f in $hashes; do
         fail=
-        echo "** cmph -g -a $a -f $f $words"
-        # a retry often helps
-        ../src/cmph -g -a "$a" -f "$f" "$words" || \
-            ../src/cmph -g -a "$a" -f "$f" "$words" || fail=1
+        # fixed seeds, so the -gr/-gR runs below build the same function
+        echo "** cmph -g -a $a -f $f -s 1 $words"
+        if ../src/cmph -g -a "$a" -f "$f" -s 1 "$words"; then
+            f="$f -s 1"
+        elif ../src/cmph -g -a "$a" -f "$f" -s 2 "$words"; then
+            f="$f -s 2"
+        else
+            fail=1
+        fi
         if [ -n "$fail" ]
         then
             fail=
@@ -86,14 +91,23 @@ for a in $algos; do
                 chd|bdz|bmz|fch|chd_ph|bdz_ph|bmz8|brz)
                     echo "Test ordering table for $a"
                     echo "** cmph -gr -a $a -f $f $words"
-                    ../src/cmph -gr -a $a -f $f "$words" && \
-                        ( echo "** mphf_tests -a $a -f $f $words";  \
-                          ./mphf_tests -a $a -f $f "$words" )
+                    # shellcheck disable=SC2086
+                    ../src/cmph -gr -a $a -f $f "$words"
+                    echo "** mphf_tests -a $a -f $f $words"
+                    # shellcheck disable=SC2086
+                    ./mphf_tests -a $a -f $f "$words"
+                    case "$a" in
+                        chd_ph|bdz_ph) echo "Skip re-ordered keyfile for non-minimal $a" ;;
+                        *)
                     echo "Test re-ordered keyfile for $a"
                     echo "** cmph -gR -a $a -f $f $words"
-                    ../src/cmph -gR -a $a -f $f "$words" && \
-                        ( echo "** mphf_tests -a $a -f $f ${words}_${a}.ord";  \
-                          ./mphf_tests -a $a -f $f "${words}_${a}.ord" )
+                    # shellcheck disable=SC2086
+                    ../src/cmph -gR -a $a -f $f "$words"
+                    echo "** mphf_tests -R -m $words.mph -a $a -f $f ${words}_${a}.ord"
+                    # shellcheck disable=SC2086
+                    ./mphf_tests -R -m "$words.mph" -a $a -f $f "${words}_${a}.ord"
+                    ;;
+                    esac
                     ;;
                 chm) echo "Skip ordering table test for $a" ;;
                 *) echo "TODO Skip ordering table test for $a NYI" ;;
