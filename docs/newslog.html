@@ -55,6 +55,9 @@ table.center {margin-left:auto; margin-right:auto;}
 <li>Fixed packed bmz and chm functions with a single hash function (crash),
   and packed djb2, fnv, sdbm and crc32 hashes, which differed from unpacked.
 </li>
+<li>brz: a retried construction left the failed attempt and its bucket sizes
+  in the output file, which then failed to load.
+</li>
 <li>The installed cmph.h compiles again (it included the build's config.h).
 </li>
 <li>The ABI changed since 2.0, so the soname is now libcmph.so.1.

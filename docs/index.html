@@ -214,6 +214,9 @@ The CMPH Library encapsulates the newest and more efficient algorithms in an eas
 <li>Fixed packed bmz and chm functions with a single hash function (crash),
   and packed djb2, fnv, sdbm and crc32 hashes, which differed from unpacked.
 </li>
+<li>brz: a retried construction left the failed attempt and its bucket sizes
+  in the output file, which then failed to load.
+</li>
 <li>The installed cmph.h compiles again (it included the build's config.h).
 </li>
 <li>The ABI changed since 2.0, so the soname is now libcmph.so.1.
@@ -669,7 +672,7 @@ Enjoy!
 </p>
 <a href="http://sourceforge.net"><img src="http://sourceforge.net/sflogo.php?group_id=96251&type=1" width="88" height="31" border="0" alt="SourceForge.net Logo" /> </a>
 <p>
-Last Updated: Sun Dec 27 23:44:48 2026
+Last Updated: Sun Dec 27 23:52:35 2026
 </p>
 <script type="text/javascript">
 var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
