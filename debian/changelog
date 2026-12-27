@@ -10,7 +10,8 @@ cmph (2.1.2-1) unstable; urgency=medium
     libcmph0t64 is renamed to libcmph1.
   * Drop stdout_not_stderr.patch, applied upstream.
   * d/control: Update Homepage. Build-Depend on wamerican for the tests.
-    Set Rules-Requires-Root: no.
+  * Add a symbols file for libcmph1.
+  * d/rules: Configure with --disable-native (no -march=native).
   * d/copyright: The license is LGPL-2.1 or MPL-1.1, clarified upstream.
     Add the new upstream copyright holder.
   * d/watch, d/upstream/metadata: Point to github.com/rurban/cmph.

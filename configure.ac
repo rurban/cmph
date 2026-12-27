@@ -28,8 +28,13 @@ fi
 if test "x$ac_cv_sys_largefile_LIBS" = "xno" ; then
   ac_cv_sys_largefile_LIBS=""
 fi
+AC_ARG_ENABLE([native],
+  AS_HELP_STRING([--disable-native],
+    [do not compile with -march=native, as needed for binary distributions]),
+  [], [enable_native=yes])
 AC_MSG_CHECKING(for -march=native support)
-if $(${CC} ${CFLAGS} -march=native -S -o /dev/null -xc /dev/null > /dev/null 2>&1)
+if test "x$enable_native" != xno &&
+   $(${CC} ${CFLAGS} -march=native -S -o /dev/null -xc /dev/null > /dev/null 2>&1)
 then
    	AC_MSG_RESULT(yes)
 	ac_cv_march_native_CFLAGS=-march=native

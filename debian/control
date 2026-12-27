@@ -3,7 +3,6 @@ Section: libs
 Maintainer: Reini Urban <reini.urban@gmail.com>
 Build-Depends: debhelper-compat (= 13), wamerican <!nocheck>
 Standards-Version: 4.7.2
-Rules-Requires-Root: no
 Vcs-Browser: https://salsa.debian.org/debian/cmph
 Vcs-Git: https://salsa.debian.org/debian/cmph.git
 Homepage: https://github.com/rurban/cmph

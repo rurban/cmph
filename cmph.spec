@@ -30,7 +30,7 @@ developing applications that use %{name}.
 %autosetup -p1
 
 %build
-%configure --disable-static
+%configure --disable-static --disable-native
 %make_build
 
 %install
