@@ -51,7 +51,7 @@ LIBS="$LIBS $ac_cv_sys_largefile_LIBS"
 AC_CACHE_CHECK([for crc32c intrinsics],
   ac_cv_crc32_hw, [
   ac_cv_crc32_hw=no
-  AC_COMPILE_IFELSE([AC_LANG_PROGRAM(
+  AC_LINK_IFELSE([AC_LANG_PROGRAM(
     [[
 #if defined(__aarch64__)
 # include "sse2neon.h"
